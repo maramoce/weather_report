@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.dubaothoitiet",
+  "appName": "Dự báo thời tiết",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

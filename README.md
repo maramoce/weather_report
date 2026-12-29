@@ -2,15 +2,23 @@
 
 A machine learning weather forecasting project for Northern Vietnam.
 
-This project predicts next-day maximum temperature, minimum temperature, and rainfall probability using historical weather data. The final demo is packaged as an Android APK, and the machine learning models are also available through a Python app/API for testing.
+This project predicts next-day maximum temperature, minimum temperature, and rainfall probability using historical weather data. It runs as a React web app and as an Android app with the same screens, both backed by a FastAPI service. A Streamlit dashboard is kept for internal analysis.
 
 ## Demo
 
-APK download:
+Android APK (version 1.1.0, Android 8.0 or later):
 
 ```text
-https://github.com/maramoce/weather_report/releases/tag/v1.0.0
+https://github.com/maramoce/weather_report/releases/tag/v1.1.0
 ```
+
+- Uninstall version 1.0.0 first: the two builds are signed with different keys.
+- The app needs a network connection. The hosted API sleeps when idle, so the
+  first screen can take about a minute to load.
+- The interface is in Vietnamese. Results are model estimates from historical
+  data, not live weather.
+
+Web app: run it locally with [Quick start on Windows](#quick-start-on-windows).
 
 Repository:
 
@@ -25,7 +33,8 @@ https://github.com/maramoce/weather_report
 - Predict rainfall probability
 - Support weather prediction by province
 - Use trained machine learning models for prediction
-- Provide a demo Android APK for testing
+- Web app (React) for desktop and mobile browsers
+- Android APK built from the same web interface
 - Include a Python-based app/API for model testing and deployment
 
 ## Dataset
@@ -155,7 +164,8 @@ Classification metrics:
 - FastAPI
 - Streamlit
 - Plotly
-- Android APK
+- React, TypeScript, Vite
+- Capacitor (Android)
 
 ## Project Structure
 
@@ -167,11 +177,11 @@ weather_report/
 ├── lag_features.py        lag/rolling features for recursive forecasts
 ├── reporting.py           history and model reports
 ├── frontend/              React + TypeScript + Vite web app
+├── mobile/                Android app (Capacitor) built from frontend/
 ├── scripts/               start.ps1 and stop.ps1
 ├── tests/                 Python tests
 ├── data/processed/        daily_weather.csv.gz, weather_model_data.csv.gz
-├── models/                trained model artifacts
-└── reports/               test reports and screenshots
+└── models/                trained model artifacts
 ```
 
 ## Key Learning Outcomes
@@ -192,8 +202,8 @@ Through this project, I practiced:
 Possible improvements:
 
 - Add real-time weather API input
-- Deploy the FastAPI backend online
-- Improve the Android app interface
+- Sign the Android app with a release key
+- Keep the hosted API awake, or show results offline
 - Add more provinces and longer historical data
 - Add feature importance visualization
 - Improve the 7-day forecasting method
@@ -304,8 +314,8 @@ not establish those rights.
 
 React + TypeScript + Vite đã có trong `frontend/`, dùng FastAPI thật cho cả
 25 tỉnh. Streamlit tiếp tục phục vụ phân tích nội bộ. Xem
-[frontend/README.md](frontend/README.md) để chạy backend, frontend và kiểm thử;
-[báo cáo NV04](reports/nv04/README.md) chứa kết quả và ảnh giao diện.
+[frontend/README.md](frontend/README.md) để chạy backend, frontend và kiểm thử,
+app Android ở [mobile/README.md](mobile/README.md).
 
 API bổ sung: `GET /history?province=...&start=YYYY-MM-DD&end=YYYY-MM-DD`
 trả quan trắc ngày, thống kê và trung bình theo tháng trong khoảng lọc;

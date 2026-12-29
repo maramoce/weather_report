@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Database, ExternalLink, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  Database,
+  ExternalLink,
+  RotateCcw,
+  Calendar,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useResource, request } from "./api";
 import {
@@ -63,6 +69,31 @@ function Dial({ value, label }: { value: number; label: string }) {
     </div>
   );
 }
+// Android để trống ô ngày chưa chọn, không có chữ gợi ý như trình duyệt máy tính.
+function DateInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const hint = /Android/i.test(navigator.userAgent);
+  return (
+    <span className={hint ? "date-field android" : "date-field"}>
+      <input
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {hint && !value && (
+        <span className="date-hint" aria-hidden="true">
+          dd/mm/yyyy <Calendar size={16} />
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Overview({ province }: { province: string }) {
   const input = useResource<Observation>("/default-input?" + query(province));
   const resource = useResource<Week>("/predict/7days?" + query(province));
@@ -540,19 +571,11 @@ export function Analysis({ province }: { province: string }) {
           >
             <label>
               Từ ngày
-              <input
-                type="date"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-              />
+              <DateInput value={start} onChange={setStart} />
             </label>
             <label>
               Đến ngày
-              <input
-                type="date"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-              />
+              <DateInput value={end} onChange={setEnd} />
             </label>
             <button className="button primary">Lọc dữ liệu</button>
             <button

@@ -89,12 +89,12 @@ export const longDate = (s: string) =>
     month: "numeric",
     year: "numeric",
   });
-export const dayName = (s: string, index: number) =>
-  index === 0
-    ? "Ngày mai"
-    : new Date(s + "T12:00:00").toLocaleDateString("vi-VN", {
-        weekday: "short",
-      });
+// Không dùng toLocaleDateString: WebView Android ghi "Th 6", Chrome máy tính ghi "Thứ 6".
+export const dayName = (s: string, index: number) => {
+  if (index === 0) return "Ngày mai";
+  const day = new Date(s + "T12:00:00").getDay();
+  return day === 0 ? "CN" : `Thứ ${day + 1}`;
+};
 const names = [
   "Bắc Giang",
   "Bắc Kạn",

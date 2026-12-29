@@ -1,0 +1,15 @@
+{
+  "name": "weather-report-mobile",
+  "private": true,
+  "version": "1.1.0",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  }
+}
