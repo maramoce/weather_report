@@ -13,7 +13,10 @@ import {
   SevenDays,
   Tomorrow,
 } from "./pages";
-const navigation = [
+// Bản Android chỉ có phần dự báo, không kèm thông tin về dự án.
+const forApp = import.meta.env.VITE_TARGET === "app";
+const projectPages = ["/mo-hinh", "/gioi-thieu"];
+const pages = [
   ["/", "Tổng quan"],
   ["/ngay-mai", "Dự báo ngày mai"],
   ["/bay-ngay", "Dự báo 7 ngày"],
@@ -21,6 +24,9 @@ const navigation = [
   ["/mo-hinh", "Mô hình ML"],
   ["/gioi-thieu", "Giới thiệu"],
 ] as const;
+const navigation = pages.filter(
+  ([path]) => !forApp || !projectPages.includes(path),
+);
 // Storage can be blocked by browser privacy settings; the app still works.
 function readProvince() {
   try {
@@ -158,8 +164,8 @@ export default function App() {
               path="/phan-tich"
               element={<Analysis province={province} />}
             />
-            <Route path="/mo-hinh" element={<Models />} />
-            <Route path="/gioi-thieu" element={<About />} />
+            {!forApp && <Route path="/mo-hinh" element={<Models />} />}
+            {!forApp && <Route path="/gioi-thieu" element={<About />} />}
             <Route
               path="*"
               element={
@@ -183,11 +189,8 @@ export default function App() {
             <img src="/mark.svg" width="32" height="32" alt="" />
             <span>Weather Report</span>
           </Link>
-          <p>
-            Dự báo ước lượng từ mô hình ML và dữ liệu lịch sử 25 tỉnh miền Bắc.
-            Không phải bản tin thời tiết trực tiếp.
-          </p>
-          <Link to="/gioi-thieu">Về dự án</Link>
+          <p>Dự báo ước lượng, không phải bản tin thời tiết chính thức.</p>
+          {!forApp && <Link to="/gioi-thieu">Giới thiệu</Link>}
         </div>
       </footer>
     </>

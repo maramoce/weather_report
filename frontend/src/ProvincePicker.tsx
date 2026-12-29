@@ -119,8 +119,8 @@ export function ProvincePicker({
         </ul>
         {!matches.length && (
           <p>
-            Không có tỉnh nào khớp “{text}”. Dữ liệu gồm {provinces.length} tỉnh
-            miền Bắc.
+            Không có tỉnh nào khớp “{text}”. Có {provinces.length} tỉnh miền
+            Bắc.
           </p>
         )}
       </div>

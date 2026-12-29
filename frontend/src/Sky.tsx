@@ -126,9 +126,8 @@ export function Hero({
         </header>
         {children}
       </div>
-      <p className="photo-note">
-        Ảnh trời minh họa
-        {rainy && (
+      {rainy && (
+        <p className="photo-note">
           <button
             type="button"
             onClick={() => setMoving(!moving)}
@@ -136,8 +135,8 @@ export function Hero({
           >
             {moving ? <Pause size={14} /> : <Play size={14} />}
           </button>
-        )}
-      </p>
+        </p>
+      )}
     </section>
   );
 }

@@ -2,8 +2,8 @@
 
 App Android đóng gói chính giao diện React trong `frontend/` bằng
 [Capacitor](https://capacitorjs.com/), nên màn hình trong app giống bản web trên
-điện thoại. App không chứa mô hình: nó gọi API FastAPI đang chạy trên Render và
-cần có mạng.
+điện thoại, trừ hai trang "Mô hình ML" và "Giới thiệu" chỉ có trên web. App
+không chứa mô hình: nó gọi API FastAPI đang chạy trên Render và cần có mạng.
 
 ## Cài đặt
 

@@ -48,7 +48,7 @@ E2E cần API cổng 8000 và preview cổng 4173 chạy trước (`.\scripts\st
 ## Cấu trúc
 
 - src/App.tsx: router, navigation, chọn tỉnh chia sẻ và lưu localStorage.
-- src/pages.tsx: sáu trang dùng resource API; form dự báo, bộ lọc thời gian.
+- src/pages.tsx: sáu trang dùng resource API; form dự báo, bộ lọc thời gian. Bản Android (`VITE_TARGET=app`) ẩn trang Mô hình ML và Giới thiệu.
 - src/Sky.tsx: khối mở đầu với ảnh trời minh họa, hạt mưa (có nút dừng), chọn ảnh theo xác suất mưa.
 - src/ProvincePicker.tsx: ô tìm tỉnh không dấu, dùng được hoàn toàn bằng bàn phím.
 - src/components.tsx: panel, trạng thái, chart, bảng, dải nhiệt độ 7 ngày.
