@@ -1,9 +1,13 @@
-pandas
-numpy
-scikit-learn
-joblib
-streamlit
-plotly
-matplotlib
-fastapi
-uvicorn[standard]
+# Python 3.13; model artifacts were serialized with scikit-learn 1.8.0.
+numpy==2.3.5
+pandas==2.3.3
+scikit-learn==1.8.0
+joblib==1.5.2
+streamlit==1.69.0
+plotly==6.7.0
+pyarrow==24.0.0
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+matplotlib==3.10.7
+# Used by the API test client.
+httpx==0.28.1
