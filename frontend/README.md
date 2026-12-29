@@ -34,6 +34,15 @@ npm run preview
 
 Mở http://127.0.0.1:4173. Khi dùng static host thực tế, cấu hình fallback các URL frontend về index.html; API chạy ở service riêng, HTTPS cùng origin hoặc allowlist cụ thể. Không public artifact khi quyền sử dụng chưa xác nhận. Vite preview chỉ dùng kiểm tra bản build cục bộ, không phải production server.
 
+## Đưa lên Vercel
+
+```powershell
+npx vercel login
+node deploy.mjs
+```
+
+Bản đang chạy: https://weather-report-mienbac.vercel.app. Script build với `VITE_API_BASE_URL=/api` và Vercel chuyển tiếp `/api` sang máy chủ trên Render, nên không cần cấu hình CORS.
+
 ## Kiểm tra
 
 ```powershell

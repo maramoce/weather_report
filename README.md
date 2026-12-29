@@ -6,24 +6,29 @@ This project predicts next-day maximum temperature, minimum temperature, and rai
 
 ## Demo
 
+Web app:
+
+```text
+https://weather-report-mienbac.vercel.app
+```
+
 Android APK (version 1.1.1, Android 8.0 or later):
 
 ```text
 https://github.com/maramoce/weather_report/releases/tag/v1.1.1
 ```
 
-- Uninstall version 1.0.0 first: the two builds are signed with different keys.
-- The app needs a network connection. The hosted API sleeps when idle, so the
-  first screen can take about a minute to load.
+- The hosted API sleeps when idle, so the first screen can take about a minute to
+  load.
 - The interface is in Vietnamese. Results are model estimates, not an official
   weather bulletin.
+- Android: the app needs a network connection. Uninstall version 1.0.0 first,
+  because the two builds are signed with different keys.
 
 | Screen | Web | Android |
 | --- | --- | --- |
 | Overview, tomorrow, 7 days, province analysis | yes | yes |
 | Model comparison, about | yes | no |
-
-Web app: run it locally with [Quick start on Windows](#quick-start-on-windows).
 
 Repository:
 
