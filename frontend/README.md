@@ -1,20 +1,19 @@
-# Frontend Weather Report
+# Web app
 
-Ứng dụng React/TypeScript dùng API thật. Không chứa kết quả dự báo mẫu hoặc artifact pickle.
+React and TypeScript client of the Weather Report API. The same code is packaged
+as the [Android app](../mobile/README.md).
 
-## Chạy cục bộ
+## Development
 
-Cách nhanh nhất trên Windows: `.\scripts\start.ps1` ở thư mục gốc (xem README gốc).
-Để phát triển với hot reload:
-
-1. Từ thư mục dự án, mở PowerShell cho API:
+The quickest way to run everything on Windows is `.\scripts\start.ps1` from the
+repository root. For hot reload, start the API from the repository root:
 
 ```powershell
 $env:WEATHER_CORS_ORIGINS='http://127.0.0.1:5173,http://127.0.0.1:4173'
 .\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-2. Mở terminal khác:
+Then, in a second terminal:
 
 ```powershell
 cd frontend
@@ -23,47 +22,60 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Mở http://127.0.0.1:5173. Giữ cùng hostname với origin CORS. Nếu đổi cổng hoặc dùng localhost, cập nhật origin API và VITE_API_BASE_URL. Biến VITE_ được nhúng lúc build; không đặt secrets trong đó.
+Open <http://127.0.0.1:5173>. `VITE_API_BASE_URL` sets the API address. Variables
+starting with `VITE_` are embedded in the build, so they must not hold secrets.
 
-## Production cục bộ
+## Build
 
 ```powershell
 npm run build
 npm run preview
 ```
 
-Mở http://127.0.0.1:4173. Khi dùng static host thực tế, cấu hình fallback các URL frontend về index.html; API chạy ở service riêng, HTTPS cùng origin hoặc allowlist cụ thể. Không public artifact khi quyền sử dụng chưa xác nhận. Vite preview chỉ dùng kiểm tra bản build cục bộ, không phải production server.
+A static host must serve `index.html` for every application route.
 
-## Đưa lên Vercel
+## Deployment
+
+The public build runs at <https://weather-report-mienbac.vercel.app>. To deploy
+a new version:
 
 ```powershell
 npx vercel login
 node deploy.mjs
 ```
 
-Bản đang chạy: https://weather-report-mienbac.vercel.app. Script build với `VITE_API_BASE_URL=/api` và Vercel chuyển tiếp `/api` sang máy chủ trên Render, nên không cần cấu hình CORS.
+The script builds with `VITE_API_BASE_URL=/api`, and Vercel forwards `/api` to
+the hosted API, so no CORS configuration is needed.
 
-## Kiểm tra
+## Testing
 
 ```powershell
 npm run lint
 npm test
-npm run build
 npm run test:e2e
 ```
 
-E2E cần API cổng 8000 và preview cổng 4173 chạy trước (`.\scripts\start.ps1`). Cài trình duyệt một lần bằng `npx playwright install chromium firefox webkit`. Chọn trình duyệt bằng biến `E2E_BROWSER` (mặc định chromium); đổi địa chỉ bằng `E2E_BASE_URL`, `E2E_API_URL`; ảnh và kết quả ghi vào `E2E_REPORT_DIR` (mặc định `reports/e2e/`, đã nằm trong .gitignore). Trên WebKit, test bàn phím đặt focus thẳng vào liên kết bỏ qua điều hướng vì Safari mặc định không Tab tới liên kết. Tests dùng FastAPI thật; chỉ ca mất kết nối chủ động chặn request rồi thử lại. Fixture trong unit test chỉ kiểm tra component, không đi vào bản production.
+End-to-end tests use the real API on port 8000 and a preview server on port 4173.
+Install the browsers once with `npx playwright install chromium firefox webkit`.
 
-## Cấu trúc
+| Variable | Purpose |
+| --- | --- |
+| `E2E_BROWSER` | `chromium` (default), `firefox` or `webkit` |
+| `E2E_BASE_URL`, `E2E_API_URL` | Addresses under test |
+| `E2E_REPORT_DIR` | Screenshots and results (default `reports/e2e/`) |
 
-- src/App.tsx: router, navigation, chọn tỉnh chia sẻ và lưu localStorage.
-- src/pages.tsx: sáu trang dùng resource API; form dự báo, bộ lọc thời gian. Bản Android (`VITE_TARGET=app`) ẩn trang Mô hình ML và Giới thiệu.
-- src/Sky.tsx: khối mở đầu với ảnh trời minh họa, hạt mưa (có nút dừng), chọn ảnh theo xác suất mưa.
-- src/ProvincePicker.tsx: ô tìm tỉnh không dấu, dùng được hoàn toàn bằng bàn phím.
-- src/components.tsx: panel, trạng thái, chart, bảng, dải nhiệt độ 7 ngày.
-- src/api.ts: fetch, timeout, error và resource lifecycle chống response cũ ghi đè.
-- src/domain.ts: TypeScript schema, định dạng tiếng Việt và validation.
-- src/styles.css, src/fonts.css: token màu, chữ, responsive desktop/tablet/mobile, chuyển động và focus states.
-- e2e/app.spec.ts: luồng E2E, ảnh và kiểm tra axe.
+## Source layout
 
-Nguồn và giấy phép của ảnh, icon, phông chữ: [ASSETS.md](ASSETS.md). React, Recharts, Vite và các gói khác có license trong package metadata. Mọi tài nguyên phục vụ tại chỗ, không dùng CDN.
+| File | Content |
+| --- | --- |
+| `src/App.tsx` | Routes, navigation and the selected province |
+| `src/pages.tsx` | The six pages. The Android build (`VITE_TARGET=app`) omits the model and about pages |
+| `src/Sky.tsx` | Header scene, chosen from the rain probability |
+| `src/ProvincePicker.tsx` | Accent-insensitive, keyboard-accessible province search |
+| `src/components.tsx` | Panels, request states, charts and tables |
+| `src/api.ts` | Requests, timeouts and protection against stale responses |
+| `src/domain.ts` | API types, Vietnamese formatting and validation |
+| `e2e/app.spec.ts` | End-to-end and accessibility checks |
+
+Image, icon and font licences are listed in [ASSETS.md](ASSETS.md). All assets
+are served locally.

@@ -1,26 +1,21 @@
-# Ứng dụng Android
+# Android app
 
-App Android đóng gói chính giao diện React trong `frontend/` bằng
-[Capacitor](https://capacitorjs.com/), nên màn hình trong app giống bản web trên
-điện thoại, trừ hai trang "Mô hình ML" và "Giới thiệu" chỉ có trên web. App
-không chứa mô hình: nó gọi API FastAPI đang chạy trên Render và cần có mạng.
+The React interface in `frontend/`, packaged with
+[Capacitor](https://capacitorjs.com/). It offers the forecasting screens; the
+model comparison and about pages are web only. The app holds no model: it calls
+the hosted API and needs a network connection.
 
-## Cài đặt
+## Installation
 
-Tải file APK ở trang
-[Releases](https://github.com/maramoce/weather_report/releases/latest) rồi mở
-trên điện thoại Android 8.0 trở lên. Android sẽ hỏi cho phép cài ứng dụng từ
-nguồn ngoài cửa hàng.
+Download the APK from
+[Releases](https://github.com/maramoce/weather_report/releases/latest) and open
+it on a device running Android 8.0 or later. Android asks for permission to
+install from outside the store. If version 1.0.0 is installed, remove it first.
 
-- Nếu máy đang có bản 1.0.0, hãy gỡ bản đó trước. Hai bản được ký bằng khóa
-  khác nhau nên Android không cài đè được.
-- Máy chủ miễn phí tạm ngủ khi không có người dùng. Lần mở đầu tiên có thể
-  phải chờ khoảng một phút.
+## Build
 
-## Build lại
-
-Cần Node.js, JDK 21 và Android SDK (`platforms;android-37.0`,
-`build-tools;36.0.0`). Đặt `JAVA_HOME` và `ANDROID_HOME`, sau đó:
+Requirements: Node.js, JDK 21 and the Android SDK (`platforms;android-37.0`,
+`build-tools;36.0.0`), with `JAVA_HOME` and `ANDROID_HOME` set.
 
 ```powershell
 cd frontend
@@ -33,17 +28,13 @@ cd android
 .\gradlew.bat assembleDebug
 ```
 
-APK nằm ở `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-`npm run web` mặc định dùng API trên Render. Muốn dùng máy chủ khác, chạy
-`node build-web.mjs https://dia-chi-api`. Bản build cho app chờ phản hồi tối đa
-90 giây, bản web giữ 30 giây.
+To use another API, run `node build-web.mjs https://api-address` instead of
+`npm run web`. The app waits up to 90 seconds for a response.
 
-`node icons.mjs` tạo lại icon và màn hình chờ từ `frontend/public/mark.svg`
-(dùng Playwright của `frontend/`, cần `npx playwright install chromium` một
-lần).
+`node icons.mjs` regenerates the icons and splash screen from
+`frontend/public/mark.svg`. It uses the Playwright installation in `frontend/`.
 
-## Chữ ký
-
-APK phát hành được ký bằng khóa debug của máy build. Khóa không nằm trong
-repository. Muốn cập nhật đè lên bản đã cài thì phải build bằng đúng khóa đó.
+The APK is debug-signed. An update installs over an existing app only if it is
+signed with the same key, which is not stored in the repository.
