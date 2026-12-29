@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 const base = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
-export const REQUEST_TIMEOUT_MS = 30000;
+// Bản Android đặt dài hơn vì máy chủ miễn phí cần gần một phút để thức dậy.
+export const REQUEST_TIMEOUT_MS =
+  Number(import.meta.env.VITE_REQUEST_TIMEOUT_MS) || 30000;
 export async function request<T>(
   path: string,
   options?: RequestInit,

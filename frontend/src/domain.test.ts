@@ -9,6 +9,7 @@ import {
   matchProvinces,
   rainLevel,
   temperatureColor,
+  dayName,
 } from "./domain";
 
 const valid = () =>
@@ -98,4 +99,12 @@ it("gives one temperature one colour on every chart", () => {
   expect(temperatureColor(20)).toBe(temperatureColor(20));
   expect(temperatureColor(-50)).toBe(temperatureColor(0));
   expect(temperatureColor(35)).not.toBe(temperatureColor(15));
+});
+
+describe("dayName", () => {
+  it("gọi thứ giống nhau trên mọi trình duyệt", () => {
+    expect(dayName("2026-12-31", 0)).toBe("Ngày mai");
+    expect(dayName("2027-01-01", 1)).toBe("Thứ 6");
+    expect(dayName("2027-01-03", 3)).toBe("CN");
+  });
 });
