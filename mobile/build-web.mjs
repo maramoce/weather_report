@@ -11,6 +11,7 @@ execSync("npx vite build --outDir ../mobile/www --emptyOutDir", {
     ...process.env,
     VITE_API_BASE_URL: api,
     VITE_REQUEST_TIMEOUT_MS: "90000",
+    VITE_TARGET: "app",
   },
   stdio: "inherit",
 });

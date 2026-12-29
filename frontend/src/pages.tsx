@@ -1,12 +1,6 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import {
-  ArrowRight,
-  Database,
-  ExternalLink,
-  RotateCcw,
-  Calendar,
-} from "lucide-react";
+import { ArrowRight, Database, RotateCcw, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useResource, request } from "./api";
 import {
@@ -38,7 +32,6 @@ import {
   ForecastList,
   Icon,
   MoreLink,
-  Notice,
   Panel,
   RainIcon,
   ResourceState,
@@ -48,27 +41,6 @@ import {
 import { Hero, SkyPhoto } from "./Sky";
 const query = (province: string) => `province=${encodeURIComponent(province)}`;
 
-function Dial({ value, label }: { value: number; label: string }) {
-  const length = 2 * Math.PI * 52;
-  return (
-    <div className="dial">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" />
-        <circle
-          className="dial-value"
-          cx="60"
-          cy="60"
-          r="52"
-          strokeDasharray={`${(value / 100) * length} ${length}`}
-        />
-      </svg>
-      <p>
-        <strong>{number(value, 0)}%</strong>
-        {label}
-      </p>
-    </div>
-  );
-}
 // Android để trống ô ngày chưa chọn, không có chữ gợi ý như trình duyệt máy tính.
 function DateInput({
   value,
@@ -95,7 +67,6 @@ function DateInput({
 }
 
 export function Overview({ province }: { province: string }) {
-  const input = useResource<Observation>("/default-input?" + query(province));
   const resource = useResource<Week>("/predict/7days?" + query(province));
   const d = resource.data?.forecast[0];
   if (!d || !resource.data)
@@ -134,23 +105,11 @@ export function Overview({ province }: { province: string }) {
               <span aria-hidden="true" />
               Thấp nhất <strong>{number(d.min_temp)} °C</strong>
             </p>
+            <Link className="button on-sky now-action" to="/ngay-mai">
+              Tự nhập điều kiện
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <aside className="origin glass">
-            <h2>Đây là ước lượng của mô hình</h2>
-            <p>
-              Không phải thời tiết hiện tại. Đầu vào là quan trắc cùng mùa ngày{" "}
-              {fullDate(resource.data.reference_date)}.
-            </p>
-            <div className="origin-links">
-              <Link className="button on-sky" to="/ngay-mai">
-                Tự nhập dữ liệu
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link className="quiet-link" to="/gioi-thieu">
-                Về dữ liệu
-              </Link>
-            </div>
-          </aside>
         </div>
         <section className="glass strip-panel" aria-label="Bảy ngày phía trước">
           <WeekStrip week={resource.data} />
@@ -158,53 +117,12 @@ export function Overview({ province }: { province: string }) {
       </Hero>
       <div className="sheet">
         <div className="wrap">
-          {input.error && <ResourceState {...input} />}
-          <div className="grid-wide">
-            <Panel
-              title="Đường nhiệt độ 7 ngày"
-              action={<MoreLink to="/bay-ngay">Chi tiết</MoreLink>}
-            >
-              <WeekChart week={resource.data} />
-            </Panel>
-            {input.data && (
-              <section className="panel inputs">
-                <SkyPhoto scene="models" sizes="480px" />
-                <div className="section-heading">
-                  <h2>Đầu vào lịch sử</h2>
-                  <span>{fullDate(resource.data.reference_date)}</span>
-                </div>
-                <div className="dials">
-                  <Dial value={input.data.humidity} label="Độ ẩm" />
-                  <Dial value={input.data.cloud} label="Mây che phủ" />
-                </div>
-                <dl className="readings">
-                  {(
-                    [
-                      ["raindrop", "Lượng mưa", input.data.rain, "mm"],
-                      ["wind", "Gió", input.data.wind, "m/s"],
-                      ["barometer", "Áp suất", input.data.pressure, "hPa"],
-                    ] as const
-                  ).map(([icon, label, value, unit]) => (
-                    <div key={label}>
-                      <dt>
-                        <Icon name={icon} size={36} />
-                        {label}
-                      </dt>
-                      <dd>
-                        {number(value, 1, 1)} <small>{unit}</small>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-          </div>
-          <Notice>
-            Biểu tượng và ảnh trời đổi theo xác suất mưa, mô hình không dự báo
-            mây hay nắng. Kịch bản 7 ngày dùng dự báo lặp nên sai số có thể tích
-            lũy. Đơn vị gió và áp suất theo quy ước dữ liệu, chưa xác nhận nguồn
-            gốc.
-          </Notice>
+          <Panel
+            title="Đường nhiệt độ 7 ngày"
+            action={<MoreLink to="/bay-ngay">Chi tiết</MoreLink>}
+          >
+            <WeekChart week={resource.data} />
+          </Panel>
         </div>
       </div>
     </>
@@ -219,7 +137,7 @@ export function Tomorrow({ province }: { province: string }) {
       <Hero
         scene="tomorrow"
         title="Dự báo ngày mai"
-        description={`Nhập điều kiện một ngày ở ${provinceName(province)}, mô hình ước lượng ngày kế tiếp`}
+        description={`Nhập điều kiện một ngày ở ${provinceName(province)} để dự báo ngày kế tiếp`}
       />
       <div className="wrap lift">
         <ResourceState {...defaults} />
@@ -326,11 +244,7 @@ function PredictionForm({ initial }: { initial: Observation }) {
   return (
     <div className="form-layout">
       <Panel title="Điều kiện đầu vào">
-        <p className="muted">
-          Đang điền sẵn quan trắc lịch sử ngày{" "}
-          {fullDate(initial.reference_date!)}. Bạn có thể thay bằng số liệu của
-          mình.
-        </p>
+        <p className="muted">Các ô đã điền sẵn, bạn có thể sửa theo ý mình.</p>
         <form onSubmit={submit} noValidate>
           <div
             ref={errorRef}
@@ -386,9 +300,7 @@ function PredictionForm({ initial }: { initial: Observation }) {
           {error && (
             <div className="error" role="alert">
               <p>{error}</p>
-              <span>
-                Giữ nguyên dữ liệu và nhấn “Dự báo ngày mai” để thử lại.
-              </span>
+              <span>Nhấn “Dự báo ngày mai” để thử lại.</span>
             </div>
           )}
         </form>
@@ -407,7 +319,7 @@ function PredictionForm({ initial }: { initial: Observation }) {
         {result && level ? (
           <div className="result-body" key={result.max_temp}>
             <div>
-              <p className="result-kind">Kết quả từ mô hình</p>
+              <p className="result-kind">Kết quả dự báo</p>
               <h2>{longDate(result.date)}</h2>
             </div>
             <div className="result-reading">
@@ -431,15 +343,6 @@ function PredictionForm({ initial }: { initial: Observation }) {
                 <dd>{number(result.rain_probability)}%</dd>
               </div>
             </dl>
-            <p className="result-source">
-              <span>
-                Nguồn đầu vào:{" "}
-                {result.input_source === "user_supplied"
-                  ? "Giá trị bạn cung cấp"
-                  : "Tham chiếu lịch sử"}
-              </span>
-              Đây là ước lượng ML, không phải quan trắc trực tiếp.
-            </p>
           </div>
         ) : (
           <div className="result-empty">
@@ -448,7 +351,7 @@ function PredictionForm({ initial }: { initial: Observation }) {
             ) : (
               <Icon name="thermometer" size={72} />
             )}
-            <h2>{pending ? "Mô hình đang tính toán" : "Bản dự báo của bạn"}</h2>
+            <h2>{pending ? "Đang tính toán" : "Bản dự báo của bạn"}</h2>
             <p>
               Nhiệt độ cao nhất, thấp nhất và xác suất mưa của ngày kế tiếp sẽ
               hiện ở đây.
@@ -468,8 +371,8 @@ export function SevenDays({ province }: { province: string }) {
         title="Dự báo 7 ngày"
         description={
           resource.data
-            ? `${provinceName(province)}, từ ${dateLabel(resource.data.forecast[0].date)} đến ${dateLabel(resource.data.forecast[6].date)}. Kịch bản của mô hình, bắt đầu từ quan trắc ngày ${fullDate(resource.data.reference_date)}`
-            : "Kịch bản dự báo lặp, sai số tích lũy theo từng ngày"
+            ? `${provinceName(province)}, từ ${dateLabel(resource.data.forecast[0].date)} đến ${dateLabel(resource.data.forecast[6].date)}`
+            : "Nhiệt độ và khả năng mưa trong bảy ngày tới"
         }
       />
       <div className="wrap lift">
@@ -495,25 +398,9 @@ export function SevenDays({ province }: { province: string }) {
                 />
               </Panel>
             </div>
-            <div className="grid-week">
-              <Panel title="Xu hướng nhiệt độ">
-                <WeekChart week={resource.data} />
-              </Panel>
-              <section className="limits">
-                <SkyPhoto
-                  scene="models"
-                  sizes="(max-width: 1080px) 100vw, 40vw"
-                />
-                <h2>Giới hạn của dự báo lặp</h2>
-                <p>{resource.data.method_note}</p>
-                <p>
-                  Độ ẩm, gió, mây và áp suất không có mô hình dự báo riêng. Sai
-                  số tích lũy theo từng bước, chưa có thực nghiệm đánh giá độ
-                  chính xác cho cả 7 ngày. Biểu tượng chỉ thể hiện mức xác suất
-                  mưa.
-                </p>
-              </section>
-            </div>
+            <Panel title="Xu hướng nhiệt độ">
+              <WeekChart week={resource.data} />
+            </Panel>
           </>
         )}
       </div>
@@ -552,8 +439,8 @@ export function Analysis({ province }: { province: string }) {
         title="Phân tích tỉnh"
         description={
           data
-            ? `Quan trắc lịch sử ở ${provinceName(province)}, ${fullDate(data.start)} – ${fullDate(data.end)}`
-            : "Nhiệt độ, lượng mưa và độ ẩm đã ghi nhận theo ngày"
+            ? `Nhiệt độ, lượng mưa và độ ẩm ở ${provinceName(province)}`
+            : "Nhiệt độ, lượng mưa và độ ẩm theo ngày"
         }
       />
       <div className="wrap lift">
@@ -577,7 +464,7 @@ export function Analysis({ province }: { province: string }) {
               Đến ngày
               <DateInput value={end} onChange={setEnd} />
             </label>
-            <button className="button primary">Lọc dữ liệu</button>
+            <button className="button primary">Lọc</button>
             <button
               className="button"
               type="button"
@@ -603,10 +490,10 @@ export function Analysis({ province }: { province: string }) {
             {!data.summary ? (
               <div className="state" role="status">
                 <Database size={36} aria-hidden="true" />
-                <h2>Không có dữ liệu trong khoảng này</h2>
+                <h2>Không có kết quả trong khoảng này</h2>
                 <p>
-                  Dữ liệu hiện có từ {fullDate(data.available.start)} đến{" "}
-                  {fullDate(data.available.end)}. Hãy chọn lại thời gian.
+                  Chọn ngày trong khoảng {fullDate(data.available.start)} đến{" "}
+                  {fullDate(data.available.end)}.
                 </p>
               </div>
             ) : (
@@ -671,11 +558,7 @@ export function Analysis({ province }: { province: string }) {
                   }
                 >
                   {grouped && (
-                    <p className="muted">
-                      Khoảng dài hơn {WEEKLY_THRESHOLD} ngày được gộp mỗi 7
-                      ngày: nhiệt độ, độ ẩm lấy trung bình; lượng mưa lấy tổng.
-                      Bảng bên dưới giữ số liệu từng ngày.
-                    </p>
+                    <p className="muted">Mỗi điểm trên biểu đồ là một tuần.</p>
                   )}
                   <Chart
                     rows={(grouped
@@ -691,14 +574,14 @@ export function Analysis({ province }: { province: string }) {
                     bar={metric === "rain"}
                   />
                   <Details
-                    summary={`Bảng quan trắc (${data.summary.count} ngày)`}
+                    summary={`Bảng theo ngày (${data.summary.count} ngày)`}
                     onToggle={setTableOpen}
                   >
                     <div
                       className="table-scroll bounded"
                       tabIndex={0}
                       role="region"
-                      aria-label="Bảng dữ liệu lịch sử"
+                      aria-label="Bảng theo ngày"
                     >
                       <table>
                         <caption>
@@ -744,7 +627,6 @@ export function Analysis({ province }: { province: string }) {
                     bar={metric === "rain"}
                   />
                 </Panel>
-                <Notice>{data.units_note}</Notice>
               </>
             )}
           </>
@@ -775,7 +657,7 @@ export function Models() {
       <Hero
         scene="models"
         title="Mô hình ML"
-        description="Ba mô hình đang chạy dự báo và chỉ số đánh giá đã lưu của chúng"
+        description="Các thuật toán đang dùng và độ chính xác trên tập kiểm tra"
       />
       <div className="wrap lift">
         <ResourceState {...resource} />
@@ -839,22 +721,18 @@ export function Models() {
               title="So sánh kết quả đánh giá"
               action={
                 <label className="chart-selector">
-                  Tập dữ liệu
+                  Tập đánh giá
                   <select
                     value={split}
                     onChange={(e) => setSplit(e.target.value)}
                   >
-                    <option value="test">Kiểm tra (test)</option>
-                    <option value="validation">Xác thực (validation)</option>
-                    <option value="train">Huấn luyện (train)</option>
+                    <option value="test">Kiểm tra</option>
+                    <option value="validation">Xác thực</option>
+                    <option value="train">Huấn luyện</option>
                   </select>
                 </label>
               }
             >
-              <p className="muted">
-                {resource.data.split_note} Chỉ số lấy từ kết quả đánh giá đã
-                lưu, không tính lại khi mở trang.
-              </p>
               <div
                 className="table-scroll"
                 tabIndex={0}
@@ -862,10 +740,7 @@ export function Models() {
                 aria-label="Chỉ số mô hình"
               >
                 <table>
-                  <caption>
-                    Dấu — nghĩa là không áp dụng. “Đang dùng” là mô hình chạy dự
-                    báo trong ứng dụng
-                  </caption>
+                  <caption>Dấu — nghĩa là không áp dụng</caption>
                   <thead>
                     <tr>
                       <th>Mô hình / mục tiêu</th>
@@ -916,50 +791,36 @@ export function Models() {
                 </table>
               </div>
             </Panel>
-            <div className="grid-wide">
-              <Panel title="Đọc các chỉ số">
-                <dl className="definitions">
-                  <dt>MAE / RMSE (°C)</dt>
-                  <dd>
-                    Sai lệch tuyệt đối / căn sai số bình phương trung bình. Giá
-                    trị nhỏ hơn tốt hơn; RMSE nhạy với sai số lớn.
-                  </dd>
-                  <dt>R²</dt>
-                  <dd>
-                    Mức giải thích biến thiên so với mô hình trung bình; gần 1
-                    thường tốt hơn, có thể âm.
-                  </dd>
-                  <dt>Precision / Recall</dt>
-                  <dd>
-                    Tỷ lệ dự đoán mưa đúng trong các dự đoán mưa / tỷ lệ nhận ra
-                    những ngày thật sự có mưa.
-                  </dd>
-                  <dt>F1-score / ROC-AUC</dt>
-                  <dd>
-                    F1 cân bằng precision và recall. ROC-AUC đo khả năng phân
-                    biệt hai lớp qua các ngưỡng. Không phải xác suất đúng của
-                    từng bản dự báo.
-                  </dd>
-                  <dt>Accuracy</dt>
-                  <dd>
-                    Tỷ lệ phân loại đúng; cần đọc cùng các chỉ số khác khi lớp
-                    không cân bằng.
-                  </dd>
-                </dl>
-              </Panel>
-              <Panel title="Từ dữ liệu đến kết quả">
-                <ol className="pipeline">
-                  <li>Tổng hợp quan trắc theo ngày</li>
-                  <li>Tạo lag, rolling và đặc trưng thời gian</li>
-                  <li>Sắp xếp 101 đặc trưng theo mô hình</li>
-                  <li>Dự đoán nhiệt độ và phân loại mưa</li>
-                </ol>
-                <p className="muted">
-                  Thiếu mã huấn luyện để tái tạo đánh giá. Kết quả test một ngày
-                  không xác nhận độ chính xác cho 7 ngày.
-                </p>
-              </Panel>
-            </div>
+            <Panel title="Đọc các chỉ số">
+              <dl className="definitions">
+                <dt>MAE / RMSE (°C)</dt>
+                <dd>
+                  Sai lệch tuyệt đối / căn sai số bình phương trung bình. Giá
+                  trị nhỏ hơn tốt hơn; RMSE nhạy với sai số lớn.
+                </dd>
+                <dt>R²</dt>
+                <dd>
+                  Mức giải thích biến thiên so với mô hình trung bình; gần 1
+                  thường tốt hơn, có thể âm.
+                </dd>
+                <dt>Precision / Recall</dt>
+                <dd>
+                  Tỷ lệ dự đoán mưa đúng trong các dự đoán mưa / tỷ lệ nhận ra
+                  những ngày thật sự có mưa.
+                </dd>
+                <dt>F1-score / ROC-AUC</dt>
+                <dd>
+                  F1 cân bằng precision và recall. ROC-AUC đo khả năng phân biệt
+                  hai lớp qua các ngưỡng. Không phải xác suất đúng của từng bản
+                  dự báo.
+                </dd>
+                <dt>Accuracy</dt>
+                <dd>
+                  Tỷ lệ phân loại đúng; cần đọc cùng các chỉ số khác khi lớp
+                  không cân bằng.
+                </dd>
+              </dl>
+            </Panel>
           </>
         )}
       </div>
@@ -971,105 +832,58 @@ export function About() {
     <>
       <Hero scene="about" title="Giới thiệu" variant="about">
         <div className="about-intro">
-          <p className="about-lead">Dự báo miền Bắc từ dữ liệu đã ghi nhận</p>
+          <p className="about-lead">Dự báo thời&nbsp;tiết miền&nbsp;Bắc</p>
           <p>
-            Ước lượng nhiệt độ và khả năng mưa bằng Machine Learning, với nguồn
-            đầu vào và giới hạn luôn đi cùng kết quả.
+            Weather Report ước lượng nhiệt độ cao nhất, thấp nhất và khả năng
+            mưa cho 25 tỉnh bằng các mô hình Machine Learning.
           </p>
         </div>
       </Hero>
       <div className="sheet">
         <div className="wrap">
           <div className="grid-wide">
-            <Panel title="Một dự án, hai góc nhìn">
-              <p>
-                Ứng dụng web giúp đọc dự báo và nhập điều kiện thời tiết.
-                Dashboard Streamlit được giữ làm công cụ phân tích nội bộ.
-              </p>
+            <Panel title="Tính năng">
+              <dl className="facts">
+                <div>
+                  <dt>Ngày mai</dt>
+                  <dd>Dự báo từ điều kiện thời tiết bạn nhập</dd>
+                </div>
+                <div>
+                  <dt>7 ngày</dt>
+                  <dd>Xu hướng nhiệt độ và khả năng mưa</dd>
+                </div>
+                <div>
+                  <dt>Phân tích</dt>
+                  <dd>Nhiệt độ, lượng mưa, độ ẩm theo tỉnh</dd>
+                </div>
+              </dl>
+            </Panel>
+            <Panel title="Công nghệ">
               <dl className="facts">
                 <div>
                   <dt>Giao diện</dt>
-                  <dd>React, TypeScript, Vite</dd>
+                  <dd>React, TypeScript</dd>
                 </div>
                 <div>
-                  <dt>API</dt>
+                  <dt>Máy chủ</dt>
                   <dd>FastAPI</dd>
                 </div>
                 <div>
                   <dt>Mô hình</dt>
-                  <dd>scikit-learn 1.8.0</dd>
-                </div>
-                <div>
-                  <dt>Biểu đồ</dt>
-                  <dd>Recharts</dd>
+                  <dd>scikit-learn</dd>
                 </div>
               </dl>
-            </Panel>
-            <Panel title="Nguồn gốc dự án">
               <p>
-                Phát triển từ repository{" "}
                 <a
                   href="https://github.com/maramoce/weather_report"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  maramoce/weather_report
+                  Mã nguồn trên GitHub
                 </a>
-                .
-              </p>
-              <p>
-                Bộ dữ liệu gồm 25 tỉnh miền Bắc, giai đoạn 2021–2025; riêng Hà
-                Nội chỉ từ 01/2022 đến 05/2025. Chưa xác nhận nhà cung cấp và
-                giấy phép của dữ liệu gốc, mã nguồn, mô hình.
-              </p>
-              <p className="muted">
-                Ứng dụng đang phục vụ phát triển cục bộ. Cần xác nhận quyền
-                trước khi phân phối hoặc công khai.
               </p>
             </Panel>
           </div>
-          <Panel title="Hình ảnh, biểu tượng và phông chữ" className="credits">
-            <p>
-              Ảnh trời chỉ để minh họa, không chụp tại tỉnh đang xem và không
-              phản ánh thời tiết thật.
-            </p>
-            <ul>
-              {(
-                [
-                  [
-                    "Ảnh trời",
-                    "Poly Haven, CC0. Dimitrios Savva, Jarod Guest, Sergej Majboroda",
-                    "https://polyhaven.com/hdris/skies",
-                  ],
-                  [
-                    "Biểu tượng thời tiết",
-                    "Meteocons của Bas Milius, giấy phép MIT",
-                    "https://github.com/basmilius/meteocons",
-                  ],
-                  [
-                    "Phông chữ",
-                    "Lexend và Be Vietnam Pro, giấy phép OFL 1.1",
-                    "https://fontsource.org",
-                  ],
-                ] as const
-              ).map(([name, text, href]) => (
-                <li key={name}>
-                  <strong>{name}</strong>
-                  {text}
-                  <a href={href} target="_blank" rel="noreferrer">
-                    Xem nguồn
-                    <ExternalLink size={14} aria-hidden="true" />
-                    <span className="sr-only">của {name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-          <Notice>
-            Chưa có API thời tiết trực tiếp, radar, dự báo theo giờ hay cảnh báo
-            thiên tai. Không dùng kết quả để đưa ra quyết định liên quan đến an
-            toàn.
-          </Notice>
         </div>
       </div>
     </>

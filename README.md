@@ -2,21 +2,26 @@
 
 A machine learning weather forecasting project for Northern Vietnam.
 
-This project predicts next-day maximum temperature, minimum temperature, and rainfall probability using historical weather data. It runs as a React web app and as an Android app with the same screens, both backed by a FastAPI service. A Streamlit dashboard is kept for internal analysis.
+This project predicts next-day maximum temperature, minimum temperature, and rainfall probability using historical weather data. It runs as a React web app and as an Android app that shares its forecasting screens, both backed by a FastAPI service. A Streamlit dashboard is kept for internal analysis.
 
 ## Demo
 
-Android APK (version 1.1.0, Android 8.0 or later):
+Android APK (version 1.1.1, Android 8.0 or later):
 
 ```text
-https://github.com/maramoce/weather_report/releases/tag/v1.1.0
+https://github.com/maramoce/weather_report/releases/tag/v1.1.1
 ```
 
 - Uninstall version 1.0.0 first: the two builds are signed with different keys.
 - The app needs a network connection. The hosted API sleeps when idle, so the
   first screen can take about a minute to load.
-- The interface is in Vietnamese. Results are model estimates from historical
-  data, not live weather.
+- The interface is in Vietnamese. Results are model estimates, not an official
+  weather bulletin.
+
+| Screen | Web | Android |
+| --- | --- | --- |
+| Overview, tomorrow, 7 days, province analysis | yes | yes |
+| Model comparison, about | yes | no |
 
 Web app: run it locally with [Quick start on Windows](#quick-start-on-windows).
 
@@ -34,7 +39,7 @@ https://github.com/maramoce/weather_report
 - Support weather prediction by province
 - Use trained machine learning models for prediction
 - Web app (React) for desktop and mobile browsers
-- Android APK built from the same web interface
+- Android APK for forecasting, built from the same interface
 - Include a Python-based app/API for model testing and deployment
 
 ## Dataset

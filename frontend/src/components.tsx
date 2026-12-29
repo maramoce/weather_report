@@ -1,12 +1,6 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  ChevronDown,
-  Droplet,
-  Info,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Droplet, RefreshCw } from "lucide-react";
 import {
   Area,
   Bar,
@@ -52,14 +46,6 @@ export function Panel({
     </section>
   );
 }
-export function Notice({ children }: { children: ReactNode }) {
-  return (
-    <div className="notice">
-      <Info size={18} aria-hidden="true" />
-      <p>{children}</p>
-    </div>
-  );
-}
 export function ResourceState({
   loading,
   error,
@@ -72,11 +58,11 @@ export function ResourceState({
   return loading ? (
     <div className="state" role="status">
       <span className="spinner" aria-hidden="true" />
-      Đang tải dữ liệu…
+      Đang tải…
     </div>
   ) : error ? (
     <div className="state is-error" role="alert">
-      <h2>Chưa tải được dữ liệu</h2>
+      <h2>Chưa tải được</h2>
       <p>{error}</p>
       <button className="button" onClick={retry}>
         <RefreshCw size={16} aria-hidden="true" />
@@ -208,7 +194,7 @@ export function ForecastTable({ rows }: { rows: Forecast[] }) {
       aria-label="Bảng dự báo có thể cuộn"
     >
       <table>
-        <caption>Dự báo từ mô hình · nhiệt độ °C, xác suất mưa %</caption>
+        <caption>Dự báo · nhiệt độ °C, xác suất mưa %</caption>
         <thead>
           <tr>
             <th>Ngày</th>
@@ -503,7 +489,7 @@ export function WeekChart({ week }: { week: Week }) {
           { key: "min_temp", name: "Thấp nhất" },
         ]}
       />
-      <Details summary="Xem bảng số liệu">
+      <Details summary="Xem dạng bảng">
         <ForecastTable rows={week.forecast} />
       </Details>
     </>
