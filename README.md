@@ -1,334 +1,235 @@
-# Weather Forecast ML App
+# Weather Report: Next-Day Weather Forecasting for Northern Vietnam
 
-A machine learning weather forecasting project for Northern Vietnam.
-
-This project predicts next-day maximum temperature, minimum temperature, and rainfall probability using historical weather data. It runs as a React web app and as an Android app that shares its forecasting screens, both backed by a FastAPI service. A Streamlit dashboard is kept for internal analysis.
+Weather Report estimates tomorrow's maximum temperature, minimum temperature
+and probability of rain for 25 provinces in Northern Vietnam. The models are
+scikit-learn pipelines trained on daily weather data from 2021 to 2025, served
+by a FastAPI service and used from a React web app and an Android app.
 
 ## Demo
 
-Web app:
+| Platform | Link |
+| --- | --- |
+| Web | <https://weather-report-mienbac.vercel.app> |
+| Android 8.0 or later | [Latest APK](https://github.com/maramoce/weather_report/releases/latest) |
 
-```text
-https://weather-report-mienbac.vercel.app
-```
-
-Android APK (version 1.1.1, Android 8.0 or later):
-
-```text
-https://github.com/maramoce/weather_report/releases/tag/v1.1.1
-```
-
-- The hosted API sleeps when idle, so the first screen can take about a minute to
-  load.
-- The interface is in Vietnamese. Results are model estimates, not an official
-  weather bulletin.
-- Android: the app needs a network connection. Uninstall version 1.0.0 first,
-  because the two builds are signed with different keys.
+The interface is in Vietnamese. The first request can take about a minute while
+the hosted API wakes up.
 
 | Screen | Web | Android |
-| --- | --- | --- |
-| Overview, tomorrow, 7 days, province analysis | yes | yes |
-| Model comparison, about | yes | no |
+| --- | :---: | :---: |
+| Overview, tomorrow, 7 days, province analysis | ✓ | ✓ |
+| Model comparison, about | ✓ | |
 
-Repository:
-
-```text
-https://github.com/maramoce/weather_report
-```
-
-## Main Features
-
-- Predict next-day maximum temperature
-- Predict next-day minimum temperature
-- Predict rainfall probability
-- Support weather prediction by province
-- Use trained machine learning models for prediction
-- Web app (React) for desktop and mobile browsers
-- Android APK for forecasting, built from the same interface
-- Include a Python-based app/API for model testing and deployment
-
-## Dataset
-
-The project uses historical weather data from Northern Vietnam.
-
-The original data is hourly weather data. It is processed into daily province-level weather records before training the models.
-
-The packaged data covers 2021-01-01 to 2025-12-31 for 24 provinces. Ha Noi only
-covers 2022-01-01 to 2025-05-31.
-
-Main weather features include:
-
-- Maximum temperature
-- Minimum temperature
-- Average temperature
-- Rainfall
-- Humidity
-- Wind speed
-- Cloud cover
-- Surface pressure
-- Mean sea level pressure
-
-## Data Preprocessing
-
-The preprocessing pipeline includes:
-
-- Cleaning column names and data types
-- Converting hourly weather data into daily records
-- Converting temperature, rainfall, pressure, and cloud cover units
-- Calculating wind speed from wind components
-- Calculating humidity from temperature and dewpoint temperature
-- Handling missing values
-- Creating time-based features
-- Creating lag features
-- Creating rolling average features
-- Creating next-day prediction targets
-
-## Feature Engineering
-
-The project creates additional features to improve model performance.
-
-Time features:
-
-- year
-- month
-- day
-- dayofyear
-
-Seasonal features:
-
-- month_sin
-- month_cos
-- dayofyear_sin
-- dayofyear_cos
-
-Lag features:
-
-- temperature_lag1
-- temperature_lag3
-- rain_lag1
-- humidity_lag7
-- pressure_lag14
-
-Rolling features:
-
-- temperature_rolling3
-- temperature_rolling7
-- rain_rolling7
-- humidity_rolling14
-
-## Machine Learning Models
-
-The project includes both regression and classification tasks.
-
-Temperature prediction:
-
-- Ridge Regression
-- Random Forest Regressor
-- Hist Gradient Boosting Regressor
-
-Rainfall prediction:
-
-- Logistic Regression
-- Random Forest Classifier
-- Hist Gradient Boosting Classifier
-
-Best selected models:
+## Architecture
 
 ```text
-Max temperature: Hist Gradient Boosting Regressor
-Min temperature: Ridge Regression
-Rain prediction: Hist Gradient Boosting Classifier
+React web app ─────┐
+                   ├── HTTPS ──> FastAPI ──> forecast_service ──> models + daily data
+Android app ───────┘                              ▲
+                              Streamlit dashboard ┘
 ```
 
-## Model Evaluation
+The Android app is the web interface packaged with Capacitor. The API and the
+Streamlit dashboard share one inference module.
 
-The dataset is split by time to reduce data leakage.
+## Data
 
-```text
-Train: 2021 - 2023
-Validation: 2024
-Test: 2025
-```
+| Property | Value |
+| --- | --- |
+| Provinces | 25 |
+| Period | 2021-01-01 to 2025-12-31 (Ha Noi: 2022-01-01 to 2025-05-31) |
+| Daily records | 45,071 |
+| Modelling samples | 44,696 |
 
-Regression metrics:
+Daily province-level records are aggregated from hourly weather data. Each
+record holds maximum, minimum and mean temperature (°C), temperature range,
+rainfall (mm), relative humidity (%), wind speed (m/s), cloud cover (%), surface
+and mean sea level pressure (hPa), latitude and longitude. A modelling sample
+needs 14 preceding days and a following day.
 
-- MAE
-- RMSE
-- R2 Score
+## Method
 
-Classification metrics:
+### Problem definition
 
-- Accuracy
-- Precision
-- Recall
-- F1-score
-- ROC-AUC
+Using day *t* and the 14 days before it, predict for day *t + 1*:
 
-## Tech Stack
+- maximum temperature (regression);
+- minimum temperature (regression);
+- whether rainfall reaches at least 1 mm, with its probability
+  (binary classification).
 
-- Python
-- pandas
-- numpy
-- scikit-learn
-- joblib
-- FastAPI
-- Streamlit
-- Plotly
-- React, TypeScript, Vite
-- Capacitor (Android)
+### Features (101)
 
-## Project Structure
+| Group | Count | Content |
+| --- | ---: | --- |
+| Province | 1 | Categorical |
+| Weather on day *t* | 10 | Temperature, rain, humidity, wind, cloud, pressure |
+| Location | 2 | Latitude, longitude |
+| Calendar | 8 | Year, month, day, day of year; sine and cosine of month and day of year |
+| Lags | 50 | The 10 weather variables at 1, 2, 3, 7 and 14 days |
+| Rolling means | 30 | The 10 weather variables over the previous 3, 7 and 14 days, excluding day *t* |
 
-```text
-weather_report/
-├── api.py                 FastAPI adapter
-├── app.py                 Streamlit dashboard
-├── forecast_service.py    shared inference and validation
-├── lag_features.py        lag/rolling features for recursive forecasts
-├── reporting.py           history and model reports
-├── frontend/              React + TypeScript + Vite web app
-├── mobile/                Android app (Capacitor) built from frontend/
-├── scripts/               start.ps1 and stop.ps1
-├── tests/                 Python tests
-├── data/processed/        daily_weather.csv.gz, weather_model_data.csv.gz
-└── models/                trained model artifacts
-```
+Numeric features are median-imputed and standardised; the province is one-hot
+encoded. Both steps are part of each saved pipeline.
 
-## Key Learning Outcomes
+### Models and evaluation
 
-Through this project, I practiced:
+The data is split by time, so no model is evaluated on days that precede its
+training data:
 
-- Processing hourly weather data
-- Building daily weather features
-- Creating lag and rolling features for time-series prediction
-- Training regression and classification models
-- Evaluating models with suitable metrics
-- Saving and loading machine learning models
-- Building a demo application around trained models
-- Packaging the final product as an Android APK
+| Split | Years | Samples |
+| --- | --- | ---: |
+| Train | 2021–2023 | 26,660 |
+| Validation | 2024 | 9,150 |
+| Test | 2025 | 8,886 |
 
-## Future Improvements
+Three algorithms are compared for each target. The deployed model has the lowest
+validation RMSE (temperature) or the highest validation F1-score (rain). The
+reference baseline is persistence: tomorrow is the same as today.
 
-Possible improvements:
+## Results
 
-- Add real-time weather API input
-- Sign the Android app with a release key
-- Keep the hosted API awake, or show results offline
-- Add more provinces and longer historical data
-- Add feature importance visualization
-- Improve the 7-day forecasting method
-- Add model explainability
+Test set (2025). The deployed models are in **bold**.
 
-## Quick start on Windows
+### Temperature (°C)
 
-Needs Python 3.13 and Node.js. The first run creates `.venv`, installs the locked
-packages, builds the web app and starts both servers on 127.0.0.1:
+| Model | Max MAE | Max RMSE | Max R² | Min MAE | Min RMSE | Min R² |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Persistence | 1.821 | 2.493 | 0.794 | 1.026 | 1.490 | 0.926 |
+| Ridge Regression | 1.508 | 1.967 | 0.872 | **0.917** | **1.262** | **0.947** |
+| Random Forest | 1.524 | 1.981 | 0.870 | 0.938 | 1.314 | 0.942 |
+| Hist Gradient Boosting | **1.447** | **1.877** | **0.883** | 0.914 | 1.277 | 0.945 |
 
-```powershell
-.\scripts\start.ps1
-```
+### Rain (at least 1 mm; 52.9% of test days)
 
-Open http://127.0.0.1:4173 (API documentation: http://127.0.0.1:8000/docs). If a
-port is taken, pick others with `.\scripts\start.ps1 -ApiPort 8780 -WebPort 4180`.
-`-NoBuild` reuses the existing build; only use it with the same `-ApiPort`,
-because the API address is baked into the build. Stop with:
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Persistence | 0.762 | 0.776 | 0.773 | 0.775 | — |
+| Logistic Regression | 0.771 | 0.816 | 0.733 | 0.772 | 0.864 |
+| Random Forest | 0.763 | 0.790 | 0.752 | 0.771 | 0.855 |
+| Hist Gradient Boosting | **0.777** | **0.793** | **0.782** | **0.787** | **0.867** |
 
-```powershell
-.\scripts\stop.ps1
-```
+Compared with persistence, the deployed models reduce the mean absolute error by
+about 21% for maximum temperature and 11% for minimum temperature. The gain for
+rain occurrence is small (F1 0.787 against 0.775).
 
-Server logs are in `.tmp/run/`.
+## Seven-day forecast
 
-## Local development (NV02)
+The 7-day view applies the next-day models recursively: each predicted day
+becomes the input of the next one. Rainfall is set to 1 mm after a predicted
+rainy day and to 0 mm otherwise, and the variables without a model keep their
+last known value. It is a scenario; its accuracy has not been evaluated.
 
-Use Python 3.13. The saved estimators were serialized with scikit-learn 1.8.0;
-`requirements.txt` pins the direct packages and `requirements.lock` records the
-complete tested environment. On Windows:
+## Limitations
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
-```
+- There is no live weather feed. By default the input is taken from the same
+  calendar day in the most recent year of the data; users can enter current
+  conditions for the next-day forecast.
+- The rain model predicts occurrence, not amount.
+- The preprocessing and training code and the raw hourly data are not part of
+  this repository.
+- Results are estimates, not an official weather bulletin.
 
-In a separate terminal, start the dashboard:
+## API
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+Interactive documentation is served at `/docs`.
 
-If creating the venv reports an `ensurepip` error, the system Python's pip can
-bootstrap pip into the existing venv with
-`py -3.13 -m pip --python .venv install pip==26.2.2`.
+| Endpoint | Description |
+| --- | --- |
+| `GET /provinces` | Supported provinces |
+| `GET /default-input?province=` | Default input for a province, with its reference date |
+| `POST /predict/tomorrow` | Next-day forecast from eight weather values |
+| `GET /predict/7days?province=` | Seven-day scenario |
+| `GET /history?province=&start=&end=` | Daily records, summary and monthly means |
+| `GET /models` | Evaluation metrics of all candidate models |
 
-`forecast_service.py` owns reference selection, validation, feature ordering and
-inference. `lag_features.py` updates the original lag/rolling feature definitions
-for recursive predictions. `api.py` and `app.py` are adapters of this service.
-The API exposes `/provinces`, `/default-input`, `/predict/tomorrow` and
-`/predict/7days`; interactive documentation is available at `/docs`.
-
-### Meaning and limits of a forecast
-
-No live weather API is connected. The default input is a **historical seasonal
-reference**, identified by `reference_date` and `input_source` in API responses.
-It is not an observation of today's weather. A user can enter today's conditions
-for the next-day prediction. Passing `/default-input` unchanged to
-`/predict/tomorrow` preserves its historical source label; edited values must
-use `input_source: "user_supplied"`. Dates are based on the
-`Asia/Ho_Chi_Minh` timezone.
-
-The 7-day output is a recursive scenario, not a validated 7-day forecast. The
-rain classifier predicts occurrence and probability, not rainfall quantity; when
-it predicts rain, subsequent steps assume 1 mm solely to construct the next
-input row. The package has no training/evaluation pipeline with which to
-produce credible multi-day accuracy metrics. The existing model result artifact
-contains historical train/validation/test metrics; NV02 did not retrain or
-re-evaluate the models.
-
-Accepted input ranges are the same in the API and the web form; anything outside
-them returns 422:
+Inputs of `/predict/tomorrow` are validated against these ranges:
 
 | Field | Range |
 | --- | --- |
-| `max_temp`, `min_temp` | -20 to 50 °C, and `min_temp` not above `max_temp` |
+| `max_temp`, `min_temp` | -20 to 50 °C, with `min_temp` not above `max_temp` |
 | `rain` | 0 to 1000 mm |
 | `humidity`, `cloud` | 0 to 100 % |
 | `wind` | 0 to 75 m/s |
 | `pressure` | 500 to 1100 hPa |
 | `mean_sea_level_pressure` | 900 to 1100 hPa |
 
-A request also returns 422 if the two temperature models disagree and the
-predicted minimum comes out above the maximum. The values are never swapped or
-clamped.
+The API returns 422 for out-of-range input, and when the two temperature models
+give a minimum above the maximum; predictions are never swapped or clamped.
+Browser origins must be listed in `WEATHER_CORS_ORIGINS` (comma separated, no
+wildcard).
 
-The API keeps the 7-day result per province and day in memory and compresses
-large responses. Restart it after replacing data or model files.
+## Getting started
 
-Native API clients do not need browser CORS. To permit a browser frontend,
-set `WEATHER_CORS_ORIGINS` to a comma-separated list of exact origins, for
-example `http://localhost:3000`. The API rejects a wildcard origin.
+Requirements: Python 3.13 and Node.js.
 
-### Provenance and publication
+On Windows, one script creates the virtual environment, installs the locked
+packages, builds the web app and starts both servers:
 
-The processed CSV and pickle artifacts are tracked in this repository, but
-their upstream data provider, acquisition terms, training code, and artifact
-provenance are not documented here. The checkout contains no `LICENSE` file
-and the README does not grant a code, data, or model license. Confirm ownership
-and distribution rights with the repository/data owner before republishing the
-code, bundled datasets, models, or APK. A public GitHub repository alone does
-not establish those rights.
+```powershell
+.\scripts\start.ps1
+```
 
+The web app is then at <http://127.0.0.1:4173> and the API documentation at
+<http://127.0.0.1:8000/docs>. Use `-ApiPort` and `-WebPort` to change ports, and
+`.\scripts\stop.ps1` to stop.
 
-## Web frontend (NV04)
+To run the parts separately:
 
-React + TypeScript + Vite đã có trong `frontend/`, dùng FastAPI thật cho cả
-25 tỉnh. Streamlit tiếp tục phục vụ phân tích nội bộ. Xem
-[frontend/README.md](frontend/README.md) để chạy backend, frontend và kiểm thử,
-app Android ở [mobile/README.md](mobile/README.md).
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
 
-API bổ sung: `GET /history?province=...&start=YYYY-MM-DD&end=YYYY-MM-DD`
-trả quan trắc ngày, thống kê và trung bình theo tháng trong khoảng lọc;
-`GET /models` trả chỉ số có sẵn từ artifact (NaN được biểu diễn bằng null).
-Các endpoint NV02 giữ nguyên. Tham số ngày sai hoặc khoảng ngày đảo ngược
-trả 422; khoảng không có dữ liệu trả 200 với danh sách rỗng và summary null.
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The models were saved with scikit-learn 1.8.0; `requirements.lock` records the
+tested environment. See [frontend/README.md](frontend/README.md) for web
+development and deployment, and [mobile/README.md](mobile/README.md) for the
+Android build.
+
+## Testing
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+```powershell
+cd frontend
+npm run lint
+npm test
+npm run test:e2e
+```
+
+End-to-end tests need the API and web servers running.
+
+## Technology
+
+| Layer | Tools |
+| --- | --- |
+| Modelling | Python, pandas, NumPy, scikit-learn, joblib |
+| Service | FastAPI |
+| Web | React, TypeScript, Vite, Recharts |
+| Android | Capacitor |
+| Dashboard | Streamlit, Plotly |
+| Testing | unittest, Vitest, Playwright, axe |
+
+## Project structure
+
+```text
+weather_report/
+├── api.py                 FastAPI application
+├── app.py                 Streamlit dashboard
+├── forecast_service.py    input validation and inference
+├── lag_features.py        lag and rolling features for recursive forecasts
+├── reporting.py           history and model reports
+├── data/processed/        daily records and modelling table
+├── models/                trained pipelines and evaluation results
+├── frontend/              React web app
+├── mobile/                Android app
+├── scripts/               start and stop scripts
+└── tests/                 Python tests
+```
